@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+  <title>Favoritos</title>
+</head>
+<body>
+<section layout:fragment="content">
+  <h1 class="text-3xl font-bold mb-6">Mis Favoritos</h1>
+  <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6" id="favoritos"></div>
+
+  <script>
+    async function loadFavoritos() {
+      let resp = await fetch("/usuario/favoritos");
+      let data = await resp.json();
+
+      const favDiv = document.getElementById("favoritos");
+      favDiv.innerHTML = "";
+
+      data.results.forEach(movie => {
+        const card = document.createElement("div");
+        card.className = "bg-gray-700 rounded-lg shadow-md overflow-hidden relative";
+
+        card.innerHTML = `
+          <img src="https://image.tmdb.org/t/p/w500${movie.poster_path}" class="w-full h-64 object-cover">
+          <h3 class="p-2 font-semibold">${movie.title}</h3>
+          <button class="absolute top-2 right-2 text-red-500" onclick="toggleFavorito(${movie.id}, false)">❤️</button>
+        `;
+
+        favDiv.appendChild(card);
+      });
+    }
+
+    async function toggleFavorito(id, favorite) {
+      await fetch(`/usuario/favoritos?movieId=${id}&favorite=${favorite}`, { method: "POST" });
+      loadFavoritos();
+    }
+
+    loadFavoritos();
+  </script>
+</section>
+
+</body>
+</html>
+

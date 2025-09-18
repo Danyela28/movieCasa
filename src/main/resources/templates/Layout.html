@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="${pageTitle}">Movie DB</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white">
+
+  <!-- Navbar global -->
+  <nav class="flex justify-between items-center px-6 py-4 bg-gray-800 shadow-md">
+    <div class="text-2xl font-bold text-green-400">
+      Movie DB
+    </div>
+
+    <div class="relative">
+      <button id="userMenuBtn" class="focus:outline-none">
+        <svg xmlns="http://www.w3.org/2000/svg"
+             class="h-8 w-8 text-green-400 hover:text-green-300"
+             fill="none"
+             viewBox="0 0 24 24"
+             stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M5.121 17.804A9.968 9.968 0 0112 15c2.21 0 4.254.72 5.879 1.929M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+      </button>
+
+      <div id="userMenu"
+           class="hidden absolute right-0 mt-2 w-48 bg-gray-700 rounded-lg shadow-lg overflow-hidden z-50">
+        <a th:href="@{/usuario/vista-detalles}" class="block px-4 py-2 text-sm hover:bg-gray-600">Detalles del Usuario</a>
+        <a th:href="@{/usuario/vista-favoritos}" class="block px-4 py-2 text-sm hover:bg-gray-600">Películas Favoritas</a>
+        <a th:href="@{/auth/logout}" class="block px-4 py-2 text-sm hover:bg-red-500">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Sección que cambia según la vista -->
+  <main class="p-6" layout:fragment="content">
+    <!-- Si no se reemplaza, esto será el default -->
+    <h1 class="text-3xl font-bold mb-4">Bienvenido a Movie DB</h1>
+    <p class="text-gray-300">Este es el contenido por defecto del layout.</p>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const userMenuBtn = document.getElementById('userMenuBtn');
+      const userMenu = document.getElementById('userMenu');
+
+      if (userMenuBtn && userMenu) {
+        userMenuBtn.addEventListener('click', () => {
+          userMenu.classList.toggle('hidden');
+        });
+
+        window.addEventListener('click', (e) => {
+          if (!userMenuBtn.contains(e.target) && !userMenu.contains(e.target)) {
+            userMenu.classList.add('hidden');
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>
+

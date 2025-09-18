@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+    <head>
+        <title>Películas Populares</title>
+    </head>
+    <body>
+        <section layout:fragment="content">
+            <h1 class="text-3xl font-bold mb-6">Películas Populares</h1>
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6" id="movies"></div>
+
+            <!-- Modal -->
+            <div class="fixed inset-0 bg-black bg-opacity-75 hidden items-center justify-center" id="detail">
+                <div class="bg-gray-800 rounded-lg p-6 max-w-lg w-full text-white shadow-lg" id="detail-content"></div>
+            </div>
+
+            <script>
+                async function loadMovies() {
+                let resp = await fetch("/movies/popular");
+                let data = await resp.json();
+
+                const moviesDiv = document.getElementById("movies");
+                moviesDiv.innerHTML = "";
+                data.results.forEach(movie => {
+                const card = document.createElement("div");
+                card.className = "bg-gray-700 rounded-lg overflow-hidden shadow-md cursor-pointer relative";
+
+                card.innerHTML = `
+                <img src="https://image.tmdb.org/t/p/w500${movie.poster_path}" alt="${movie.title}" class="w-full h-64 object-cover">
+                <h3 class="p-2 font-semibold">${movie.title}</h3>
+                <button class="absolute top-2 right-2 text-gray-300 hover:text-red-500" onclick="toggleFavorito(${movie.id}, true, event)">🤍</button>
+                `;
+
+                card.onclick = () => showDetail(movie.id);
+                moviesDiv.appendChild(card);
+                });
+                }
+
+                async function showDetail(id) {
+                let resp = await fetch(`/movies/${id}`);
+                let movie = await resp.json();
+
+                const detail = document.getElementById("detail");
+                const content = document.getElementById("detail-content");
+
+                content.innerHTML = `
+                <h2 class="text-2xl font-bold mb-2">${movie.title}</h2>
+                <p class="mb-2"><strong>Fecha:</strong> ${movie.release_date}</p>
+                <p class="mb-4">${movie.overview}</p>
+                <button class="bg-red-500 px-4 py-2 rounded hover:bg-red-600" onclick="closeDetail()">Cerrar</button>
+                `;
+                detail.classList.remove("hidden");
+                detail.classList.add("flex");
+                }
+
+                function closeDetail() {
+                const detail = document.getElementById("detail");
+                detail.classList.add("hidden");
+                detail.classList.remove("flex");
+                }
+
+                async function toggleFavorito(id, favorite, event) {
+                event.stopPropagation(); // no abre el detalle al hacer click en el corazón
+                await fetch(`/usuario/favoritos?movieId=${id}&favorite=${favorite}`, { method: "POST" });
+                event.target.innerText = favorite ? "❤️" : "🤍";
+                event.target.onclick = () => toggleFavorito(id, !favorite, event);
+                }
+
+                loadMovies();
+            </script>
+        </section>
+
+    </body>
+</html>

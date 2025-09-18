@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+  <title>Detalles del Usuario</title>
+</head>
+<body>
+<section layout:fragment="content">
+  <h1 class="text-3xl font-bold mb-6">Detalles del Usuario</h1>
+  <div id="userDetails" class="bg-gray-800 p-6 rounded-lg shadow-md"></div>
+
+  <script>
+    async function loadUserDetails() {
+      let resp = await fetch("/usuario/detalles");
+      let user = await resp.json();
+
+      document.getElementById("userDetails").innerHTML = `
+        <p><strong>ID:</strong> ${user.id}</p>
+        <p><strong>Nombre:</strong> ${user.name}</p>
+        <p><strong>Username:</strong> ${user.username}</p>
+        <p><strong>Idioma preferido:</strong> ${user.iso_639_1}</p>
+      `;
+    }
+
+    loadUserDetails();
+  </script>
+</section>
+
+</body>
+</html>
